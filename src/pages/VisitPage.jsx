@@ -11,7 +11,8 @@ import {
   Info,
 } from '@phosphor-icons/react';
 import { LOCATIONS, UPCOMING_EVENTS } from '../data/cafeData';
-import { RevealLines, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { RevealLines, SteamAccent } from '../components/MotionPrimitives';
+import { EASE_EDITORIAL } from '../utils/motion';
 import { useCart } from '../context/CartContext';
 
 const TIME_SLOTS = ['8:00 AM', '9:30 AM', '11:00 AM', '1:00 PM', '2:30 PM', '4:00 PM'];
@@ -23,6 +24,7 @@ export default function VisitPage() {
 
   const [locId, setLocId] = useState(LOCATIONS[0].id);
   const [rsvpedIds, setRsvpedIds] = useState([]);
+  const [shakeKey, setShakeKey] = useState(0);
 
   const [form, setForm] = useState({
     name: '',
@@ -66,6 +68,7 @@ export default function VisitPage() {
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      setShakeKey((k) => k + 1);
       setTimeout(() => summaryRef.current?.focus(), 20);
       return;
     }
@@ -89,12 +92,14 @@ export default function VisitPage() {
   return (
     <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-20">
       <section className="max-w-7xl mx-auto px-6 sm:px-8 pb-10 space-y-3">
-        <p className="text-[12px] text-muted">Visit</p>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
+          Visit &amp; Reservations
+        </p>
         <RevealLines
           as="h1"
           immediate
-          lines={['Locations and table requests']}
-          className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.02em] max-w-2xl"
+          lines={['Pull up a walnut chair', 'in the morning light.']}
+          className="font-display text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight max-w-3xl"
         />
         <p className="text-[15px] text-secondary max-w-2xl leading-relaxed">
           Two spaces in Portland — our courtyard bakery and our working copper-drum roastery at the harbor.
@@ -114,7 +119,7 @@ export default function VisitPage() {
                   setLocId(l.id);
                   setForm((f) => ({ ...f, location: l.name }));
                 }}
-                className={`relative h-9 px-4 rounded-[8px] text-[13px] font-medium border transition-colors duration-150 cursor-pointer ${
+                className={`relative h-10 px-5 rounded-full text-sm font-semibold border transition-colors duration-150 cursor-pointer ${
                   active
                     ? 'text-cream border-espresso'
                     : 'bg-card text-secondary hairline hover:text-espresso'
@@ -123,8 +128,8 @@ export default function VisitPage() {
                 {active && (
                   <motion.span
                     layoutId="location-pill"
-                    className="absolute inset-0 rounded-[7px] bg-espresso z-0"
-                    transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                    className="absolute inset-0 rounded-full bg-espresso z-0"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10">{l.name}</span>
@@ -225,7 +230,12 @@ export default function VisitPage() {
 
           {submitted ? (
             <div className="py-8 space-y-5">
-              <CheckCircle size={28} weight="regular" className="text-sage" aria-hidden="true" />
+              <div className="flex items-center gap-3">
+                <div className="w-14 h-14 rounded-full bg-sage-soft text-sage flex items-center justify-center">
+                  <CheckCircle size={32} weight="fill" aria-hidden="true" />
+                </div>
+                <SteamAccent className="w-9 h-9 text-terracotta" />
+              </div>
               <div className="space-y-2">
                 <p className="font-mono text-[12px] text-muted tabular-nums">
                   Demo request · {submitted.code}
@@ -280,7 +290,7 @@ export default function VisitPage() {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+                <div key={`n-${errors.name ? shakeKey : 0}`} className={errors.name ? 'animate-shake' : ''}>
                   <div className="relative">
                     <input
                       id="res-name"
@@ -433,12 +443,12 @@ export default function VisitPage() {
                 </label>
               </div>
 
-              <button
-                type="submit"
-                className="h-11 px-6 rounded-[8px] bg-terracotta hover:bg-terracotta-hover text-on-accent text-[14px] font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer"
-              >
-                Request reservation
-              </button>
+                <button
+                  type="submit"
+                  className="h-11 px-7 rounded-full bg-terracotta hover:bg-espresso text-ink-light hover:text-cream text-sm font-semibold transition-colors duration-150 active:scale-[0.98] cursor-pointer"
+                >
+                  Request Reservation
+                </button>
             </form>
           )}
         </div>

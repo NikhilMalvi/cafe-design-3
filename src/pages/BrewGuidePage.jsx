@@ -7,9 +7,11 @@ import {
   Plus,
   Minus,
   Check,
+  Copy,
 } from '@phosphor-icons/react';
 import { BREW_GUIDES } from '../data/cafeData';
-import { RevealLines, EASE_EDITORIAL } from '../components/MotionPrimitives';
+import { EASE_EDITORIAL } from '../utils/motion';
+import { RevealLines } from '../components/MotionPrimitives';
 
 function formatClock(sec) {
   const m = Math.floor(sec / 60);
@@ -22,6 +24,7 @@ export default function BrewGuidePage() {
   const [cups, setCups] = useState(BREW_GUIDES[0].defaultCups);
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const guide = useMemo(
     () => BREW_GUIDES.find((g) => g.id === guideId) || BREW_GUIDES[0],
@@ -62,23 +65,65 @@ export default function BrewGuidePage() {
   }, [guide.steps, elapsed]);
 
   const activeStep = guide.steps[activeStepIdx];
+  const prevPct = activeStepIdx > 0 ? guide.steps[activeStepIdx - 1].waterPct : 0;
+  const stepTargetMl = Math.round(waterMl * (activeStep.waterPct - prevPct));
+  const flowRate =
+    stepTargetMl > 0 && activeStep.duration > 0
+      ? (stepTargetMl / activeStep.duration).toFixed(1)
+      : '0.0';
+
   const radius = 92;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress);
+  const angleRad = progress * Math.PI * 2 - Math.PI / 2;
+  const dotX = 110 + radius * Math.cos(angleRad);
+  const dotY = 110 + radius * Math.sin(angleRad);
+
+  const handleCopyRecipe = async () => {
+    const lines = [
+      `${guide.name} — ${cups} serving${cups === 1 ? '' : 's'} (1:${guide.ratio})`,
+      `Coffee: ${coffeeGrams}g (${guide.grind})`,
+      `Water: ${waterMl}ml at ${guide.tempC}°C`,
+      '',
+      ...guide.steps.map(
+        (s, i) => `${i + 1}. ${s.label} (${formatClock(s.time)}): ${s.instruction}`
+      ),
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable in restricted context
+    }
+  };
 
   return (
     <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-20">
-      <section className="max-w-7xl mx-auto px-6 sm:px-8 pb-10 space-y-3">
-        <p className="text-[12px] text-muted">Brew guide</p>
-        <RevealLines
-          as="h1"
-          immediate
-          lines={['Ratios and live pour timer']}
-          className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.02em] max-w-2xl"
-        />
-        <p className="text-[15px] text-secondary max-w-2xl leading-relaxed">
-          Pick a brewer, adjust servings to recalculate dose and water weight, and step through the pour timer.
-        </p>
+      <section className="max-w-7xl mx-auto px-6 sm:px-8 pb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="space-y-3 max-w-2xl">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
+            Interactive Brew Lab
+          </p>
+          <RevealLines
+            as="h1"
+            immediate
+            lines={['Ratios & live pour timer.']}
+            className="font-display text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight"
+          />
+          <p className="text-[15px] text-secondary leading-relaxed">
+            Pick a brewer, adjust servings to recalculate dose and target flow rate, and step through the pour timer.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopyRecipe}
+          className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] border hairline-strong bg-card hover:bg-cream-elevated text-[13px] font-medium text-espresso transition-colors duration-150 cursor-pointer self-start sm:self-auto"
+        >
+          {copied ? <Check size={14} className="text-sage" /> : <Copy size={14} />}
+          <span>{copied ? 'Recipe copied' : 'Copy recipe'}</span>
+        </button>
       </section>
 
       <section className="max-w-7xl mx-auto px-6 sm:px-8 pb-8">
@@ -96,7 +141,7 @@ export default function BrewGuidePage() {
                 type="button"
                 aria-selected={active}
                 onClick={() => selectGuide(g)}
-                className={`relative h-9 px-4 rounded-[8px] text-[13px] font-medium whitespace-nowrap border transition-colors duration-150 cursor-pointer shrink-0 ${
+                className={`relative h-10 px-5 rounded-full text-sm font-semibold whitespace-nowrap border transition-colors duration-150 cursor-pointer shrink-0 ${
                   active
                     ? 'text-cream border-espresso'
                     : 'bg-card text-secondary hairline hover:text-espresso'
@@ -105,8 +150,8 @@ export default function BrewGuidePage() {
                 {active && (
                   <motion.span
                     layoutId="brew-tab-pill"
-                    className="absolute inset-0 rounded-[7px] bg-espresso z-0"
-                    transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                    className="absolute inset-0 rounded-full bg-espresso z-0"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10">{g.name}</span>
@@ -120,24 +165,30 @@ export default function BrewGuidePage() {
         <AnimatePresence mode="wait">
           <motion.div
             key={guide.id}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+            transition={{ duration: 0.26, ease: EASE_EDITORIAL }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
           >
-            {/* Signature Moment: Precision Circular Timer Instrument */}
+            {/* Precision Timer Instrument with orbiting progress indicator */}
             <div className="lg:col-span-5 rounded-[16px] surface-espresso border hairline-dark p-6 sm:p-8 space-y-6">
-              <div>
-                <p className="text-[12px] text-[#8e877d]">
-                  {isFinished ? 'Complete' : running ? 'Running' : 'Ready'}
-                </p>
-                <h2 className="font-display text-[28px] text-ink-light mt-0.5">{guide.name}</h2>
-                <p className="text-[13px] text-[#b2aa9e] mt-1">{guide.tagline}</p>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[12px] text-[#8e877d]">
+                    {isFinished ? 'Complete' : running ? 'Running' : 'Ready'}
+                  </p>
+                  <h2 className="font-display text-[28px] text-ink-light mt-0.5">{guide.name}</h2>
+                  <p className="text-[13px] text-[#b2aa9e] mt-1">{guide.tagline}</p>
+                </div>
+                <div className="text-right font-mono text-[11px] text-[#8e877d] tabular-nums">
+                  <span className="block">Flow rate</span>
+                  <span className="text-[14px] text-[#d47a4b]">{flowRate} ml/s</span>
+                </div>
               </div>
 
               <div className="relative flex items-center justify-center py-2">
-                <svg className="w-56 h-56 -rotate-90" viewBox="0 0 220 220" aria-hidden="true">
+                <svg className="w-56 h-56" viewBox="0 0 220 220" aria-hidden="true">
                   <circle
                     cx="110"
                     cy="110"
@@ -150,13 +201,23 @@ export default function BrewGuidePage() {
                     cx="110"
                     cy="110"
                     r={radius}
-                    stroke={isFinished ? '#5ea37c' : '#d47a4b'}
-                    strokeWidth="6"
+                    stroke={isFinished ? '#5ea37c' : '#f2b441'}
+                    strokeWidth="8"
                     strokeLinecap="round"
                     fill="none"
+                    transform="rotate(-90 110 110)"
                     strokeDasharray={circumference}
                     animate={{ strokeDashoffset }}
                     transition={{ duration: 0.35, ease: 'linear' }}
+                  />
+                  {/* Orbiting progress marker */}
+                  <circle
+                    cx={dotX}
+                    cy={dotY}
+                    r="6"
+                    fill={isFinished ? '#5ea37c' : '#fff4e6'}
+                    stroke="#2b1b12"
+                    strokeWidth="2"
                   />
                 </svg>
 
@@ -303,7 +364,7 @@ export default function BrewGuidePage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex items-start gap-3.5">
                           <span
-                            className={`w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0 font-mono text-[12px] mt-0.5 ${
+                            className={`w-7 h-7 rounded-[6px] flex items-center justify-center shrink-0 font-mono text-[12px] mt-0.5 transition-colors duration-200 ${
                               isDone
                                 ? 'bg-sage text-ink-light'
                                 : isCurrent

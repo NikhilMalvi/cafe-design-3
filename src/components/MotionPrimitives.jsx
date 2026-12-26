@@ -1,58 +1,90 @@
 import { useRef, useState, useEffect } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useScroll,
+  useTransform,
+  useInView,
+  useReducedMotion,
+} from 'framer-motion';
+import { Check, Plus } from '@phosphor-icons/react';
+import { EASE_EDITORIAL } from '../utils/motion';
 
-export const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+export { EASE_EDITORIAL };
 
 /**
- * Hairline scroll progress rule across top edge (single neutral/accent color, no hue gradient).
+ * Rich Burnt Orange -> Honey -> Cherry gradient scroll progress bar.
  */
 export function ScrollProgressBar() {
-  const [pct, setPct] = useState(0);
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReduced) return;
-    let raf;
-    const update = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setPct(max > 0 ? Math.min(1, window.scrollY / max) : 0);
-    };
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-    };
-  }, [prefersReduced]);
-
-  if (prefersReduced) return null;
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] origin-left z-[100] pointer-events-none bg-terracotta transition-transform duration-150"
-      style={{ transform: `scaleX(${pct})` }}
+      className="fixed top-0 left-0 right-0 h-[3px] origin-left z-[100] pointer-events-none"
+      style={{
+        scaleX,
+        background: 'linear-gradient(90deg, #7a1f2b 0%, #b4471f 48%, #f2b441 100%)',
+      }}
     />
   );
 }
 
 /**
- * Restrained button wrapper (replaces magnetic floating bounce with quiet press feedback).
+ * Magnetic hover CTA wrapper (elastic spring cursor follow on desktop).
  */
-export function MagneticButton({ children, className = '', as: Component = 'div', ...props }) {
+export function MagneticButton({
+  children,
+  className = '',
+  strength = 0.24,
+  as: Component = 'div',
+  ...props
+}) {
+  const ref = useRef(null);
+  const prefersReduced = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 280, damping: 18, mass: 0.5 });
+  const springY = useSpring(y, { stiffness: 280, damping: 18, mass: 0.5 });
+
+  const handleMove = (e) => {
+    if (prefersReduced || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    x.set((e.clientX - (rect.left + rect.width / 2)) * strength);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * strength);
+  };
+
+  const handleLeave = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  const MotionComp = motion[Component] || motion.div;
+
   return (
-    <Component className={className} {...props}>
+    <MotionComp
+      ref={ref}
+      style={{ x: springX, y: springY, willChange: 'transform' }}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+      className={className}
+      {...props}
+    >
       {children}
-    </Component>
+    </MotionComp>
   );
 }
 
 /**
- * Clean fade-and-rise headline reveal using one easing curve (no clipping glitches).
+ * Masked split-line reveal — always observes the untransformed outer heading container.
  */
 export function RevealLines({
   lines = [],
@@ -63,7 +95,7 @@ export function RevealLines({
   immediate = false,
 }) {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.15 });
+  const isInView = useInView(ref, { once: true, amount: 0.14 });
   const prefersReduced = useReducedMotion();
   const shouldReveal = immediate || isInView;
 
@@ -82,31 +114,33 @@ export function RevealLines({
   return (
     <HeadingTag ref={ref} className={className}>
       {lines.map((line, i) => (
-        <motion.span
-          key={i}
-          className={`block ${lineClassName}`}
-          initial={{ opacity: 0, y: 10 }}
-          animate={shouldReveal ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{
-            duration: 0.38,
-            delay: delay + i * 0.05,
-            ease: EASE_EDITORIAL,
-          }}
-        >
-          {line}
-        </motion.span>
+        <span key={i} className="block overflow-hidden pb-[0.12em] -mb-[0.12em]">
+          <motion.span
+            className={`block ${lineClassName}`}
+            initial={{ y: '105%', opacity: 0.001 }}
+            animate={shouldReveal ? { y: '0%', opacity: 1 } : { y: '105%', opacity: 0.001 }}
+            transition={{
+              duration: 0.7,
+              delay: delay + i * 0.09,
+              ease: EASE_EDITORIAL,
+            }}
+          >
+            {line}
+          </motion.span>
+        </span>
       ))}
     </HeadingTag>
   );
 }
 
 /**
- * Subtle section/card fade-and-rise reveal (8–10px rise, 360ms).
+ * Smooth section/card fade-and-rise reveal.
  */
 export function RevealBlock({
   children,
   className = '',
   delay = 0,
+  y = 24,
   immediate = false,
 }) {
   const ref = useRef(null);
@@ -121,9 +155,9 @@ export function RevealBlock({
     <motion.div
       ref={ref}
       className={className}
-      initial={{ opacity: 0, y: 10 }}
-      animate={immediate || isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-      transition={{ duration: 0.38, delay: Math.min(delay, 0.25), ease: EASE_EDITORIAL }}
+      initial={{ opacity: 0, y }}
+      animate={immediate || isInView ? { opacity: 1, y: 0 } : { opacity: 0, y }}
+      transition={{ duration: 0.65, delay: Math.min(delay, 0.35), ease: EASE_EDITORIAL }}
     >
       {children}
     </motion.div>
@@ -131,30 +165,206 @@ export function RevealBlock({
 }
 
 /**
- * Plain surface card container (removed fake 3D tilt and pointer spotlight glow).
+ * 3D Perspective Tilt Card with warm pointer-following sheen.
  */
-export function TiltCard({ children, className = '' }) {
-  return <div className={`relative ${className}`}>{children}</div>;
-}
+export function TiltCard({ children, className = '', maxTilt = 4.2 }) {
+  const ref = useRef(null);
+  const prefersReduced = useReducedMotion();
+  const [glow, setGlow] = useState({ x: 50, y: 50, active: false });
+  const rx = useMotionValue(0);
+  const ry = useMotionValue(0);
+  const rotateX = useSpring(rx, { stiffness: 240, damping: 22 });
+  const rotateY = useSpring(ry, { stiffness: 240, damping: 22 });
 
-/**
- * Clean framed media container (removed scroll parallax shifting).
- */
-export function ParallaxImage({ src, alt, className = '', imgClassName = '' }) {
+  const handleMove = (e) => {
+    if (prefersReduced || !ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    ry.set((px - 0.5) * maxTilt * 2);
+    rx.set(-(py - 0.5) * maxTilt * 2);
+    setGlow({ x: px * 100, y: py * 100, active: true });
+  };
+
+  const handleLeave = () => {
+    rx.set(0);
+    ry.set(0);
+    setGlow((g) => ({ ...g, active: false }));
+  };
+
   return (
-    <div className={`relative overflow-hidden ${className}`}>
-      <img
-        src={src}
-        alt={alt}
-        loading="lazy"
-        className={`w-full h-full object-cover ${imgClassName}`}
-      />
-    </div>
+    <motion.div
+      ref={ref}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      style={{
+        perspective: 950,
+        rotateX,
+        rotateY,
+        transformStyle: 'preserve-3d',
+      }}
+      className={`relative ${className}`}
+    >
+      {children}
+      {!prefersReduced && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-20"
+          style={{
+            opacity: glow.active ? 0.5 : 0,
+            background: `radial-gradient(360px circle at ${glow.x}% ${glow.y}%, rgba(242, 180, 65, 0.28), transparent 65%)`,
+          }}
+        />
+      )}
+    </motion.div>
   );
 }
 
 /**
- * Smooth numeric tween triggered once when entering the viewport.
+ * Image curtain reveal with optional gentle hover zoom.
+ */
+export function ImageCurtain({
+  src,
+  alt,
+  className = '',
+  imgClassName = '',
+  delay = 0,
+  hoverZoom = false,
+  eager = false,
+}) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.14 });
+  const prefersReduced = useReducedMotion();
+
+  if (prefersReduced) {
+    return (
+      <div className={`relative overflow-hidden bg-cream-elevated ${className}`}>
+        <img
+          src={src}
+          alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          className={`w-full h-full object-cover ${imgClassName}`}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      ref={ref}
+      className={`relative overflow-hidden bg-cream-elevated ${className}`}
+      initial={{ clipPath: 'inset(10% 0% 0% 0% round 20px)', opacity: 0.6 }}
+      animate={
+        isInView
+          ? { clipPath: 'inset(0% 0% 0% 0% round 20px)', opacity: 1 }
+          : { clipPath: 'inset(10% 0% 0% 0% round 20px)', opacity: 0.6 }
+      }
+      transition={{ duration: 0.72, delay, ease: EASE_EDITORIAL }}
+    >
+      <motion.img
+        src={src}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        initial={{ scale: 1.08 }}
+        animate={isInView ? { scale: 1 } : { scale: 1.08 }}
+        transition={{ duration: 0.85, delay, ease: EASE_EDITORIAL }}
+        className={`w-full h-full object-cover ${
+          hoverZoom
+            ? 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105'
+            : ''
+        } ${imgClassName}`}
+      />
+    </motion.div>
+  );
+}
+
+/**
+ * Tactile AddButton with instant Added ✓ morph + flying coffee-bean trigger support.
+ */
+export function AddButton({ onAdd, label = 'Add', className = '', ariaLabel }) {
+  const [added, setAdded] = useState(false);
+
+  const handleClick = (e) => {
+    onAdd(e);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1150);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label={ariaLabel}
+      className={`relative inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-xs font-semibold transition-colors duration-200 active:scale-95 cursor-pointer overflow-hidden ${
+        added
+          ? 'bg-sage text-ink-light'
+          : 'bg-terracotta hover:bg-espresso text-ink-light hover:text-cream'
+      } ${className}`}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {added ? (
+          <motion.span
+            key="done"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+            className="inline-flex items-center gap-1"
+          >
+            <Check size={14} weight="bold" aria-hidden="true" />
+            <span>Added</span>
+          </motion.span>
+        ) : (
+          <motion.span
+            key="idle"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
+            className="inline-flex items-center gap-1"
+          >
+            <Plus size={14} weight="bold" aria-hidden="true" />
+            <span>{label}</span>
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+/**
+ * Ambient curling steam SVG accent.
+ */
+export function SteamAccent({ className = 'w-8 h-8 text-honey' }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M10 26C8 21 12 18 10 13C9 10 11 7 11 7"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        className="steam-line"
+      />
+      <path
+        d="M16 26C14 20 18 17 16 11C15 8 17 5 17 5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        className="steam-line steam-line-2"
+      />
+      <path
+        d="M22 26C20 21 24 18 22 13C21 10 23 7 23 7"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        className="steam-line steam-line-3"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Animated number counter triggered on viewport entry.
  */
 export function AnimatedCounter({ value, suffix = '', decimals }) {
   const ref = useRef(null);
@@ -169,7 +379,7 @@ export function AnimatedCounter({ value, suffix = '', decimals }) {
       setDisplay(value);
       return;
     }
-    const duration = 480;
+    const duration = 900;
     const start = performance.now();
     let frame;
     const tick = (now) => {

@@ -1,77 +1,73 @@
 @import "tailwindcss";
 
 /*
- * Warm neutral ramp derived from paper, stone, walnut, and roasted coffee.
- * Single restrained accent (#9A3D1C light / #D47A4B dark). Zero hue gradients or glows.
+ * Warm artisan cafe palette (Light Cream & Dark Espresso Roast)
+ * Cream #FFF4E6 · Cards #FFFAF3 · Espresso #2B1B12 · Burnt Orange #B4471F · Honey #F2B441 · Cherry #7A1F2B · Sage #2F5A45
  */
 :root {
   color-scheme: light;
-  --theme-cream: #f7f4ee;
-  --theme-card: #fdfbf7;
-  --theme-elevated: #efe9df;
-  --theme-parchment: #e5ddd1;
-  --theme-espresso: #1f1b16;
-  --theme-roast: #26221d;
-  --theme-roast-soft: #332e27;
-  --theme-terracotta: #9a3d1c;
-  --theme-terracotta-hover: #7f3115;
-  --theme-accent-ink: #9a3d1c;
-  --theme-on-accent: #fdfbf7;
-  --theme-honey: #9a3d1c;
-  --theme-honey-soft: #efe9df;
-  --theme-cherry: #1f1b16;
-  --theme-cherry-soft: #5e554a;
-  --theme-sage: #2f6347;
-  --theme-sage-soft: #e6eee9;
-  --theme-negative: #a63232;
-  --theme-secondary: #5e554a;
-  --theme-muted: #6c6358;
-  --theme-muted-dark: #a8a095;
-  --theme-border: rgba(31, 27, 22, 0.09);
-  --theme-border-strong: rgba(31, 27, 22, 0.16);
-  --theme-border-dark: rgba(239, 233, 222, 0.11);
-  --theme-shadow-soft: 0 1px 2px rgba(31, 27, 22, 0.05);
-  --theme-shadow-lifted: 0 8px 24px rgba(31, 27, 22, 0.07);
-  --nav-surface: rgba(247, 244, 238, 0.94);
-  --fixed-dark: #161513;
-  --fixed-light: #efe9de;
-  --fixed-secondary-dark: #b2aa9e;
-  --fixed-muted-dark: #8e877d;
+  --theme-cream: #fff4e6;
+  --theme-card: #fffaf3;
+  --theme-elevated: #f6e7d3;
+  --theme-parchment: #e5d0b5;
+  --theme-espresso: #2b1b12;
+  --theme-roast: #3b261a;
+  --theme-roast-soft: #4e3425;
+  --theme-terracotta: #b4471f;
+  --theme-terracotta-hover: #963918;
+  --theme-accent-ink: #b4471f;
+  --theme-on-accent: #fffaf3;
+  --theme-honey: #f2b441;
+  --theme-honey-soft: #fbe0a6;
+  --theme-cherry: #7a1f2b;
+  --theme-cherry-soft: #9e2d3c;
+  --theme-sage: #2f5a45;
+  --theme-sage-soft: #dce8e0;
+  --theme-negative: #8c2230;
+  --theme-secondary: #5c4335;
+  --theme-muted: #6e5446;
+  --theme-muted-dark: #d4c0b0;
+  --theme-border: rgba(43, 27, 18, 0.12);
+  --theme-border-strong: rgba(43, 27, 18, 0.22);
+  --theme-border-dark: rgba(255, 244, 230, 0.16);
+  --theme-shadow-soft: 0 12px 30px -14px rgba(43, 27, 18, 0.14), 0 2px 8px -2px rgba(43, 27, 18, 0.06);
+  --theme-shadow-lifted: 0 24px 60px -18px rgba(43, 27, 18, 0.24), 0 8px 20px -8px rgba(43, 27, 18, 0.09);
+  --nav-surface: rgba(255, 244, 230, 0.9);
+  --fixed-dark: #2b1b12;
+  --fixed-light: #fff4e6;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --theme-cream: #161513;
-  --theme-card: #1c1a18;
-  --theme-elevated: #262421;
-  --theme-parchment: #33302c;
-  --theme-espresso: #efe9de;
-  --theme-roast: #22201d;
-  --theme-roast-soft: #2e2b27;
-  --theme-terracotta: #d47a4b;
-  --theme-terracotta-hover: #e29166;
-  --theme-accent-ink: #e29166;
-  --theme-on-accent: #161513;
-  --theme-honey: #d47a4b;
-  --theme-honey-soft: #262421;
-  --theme-cherry: #262421;
-  --theme-cherry-soft: #b2aa9e;
-  --theme-sage: #5ea37c;
-  --theme-sage-soft: rgba(94, 163, 124, 0.14);
-  --theme-negative: #dc6868;
-  --theme-secondary: #b2aa9e;
-  --theme-muted: #928b80;
-  --theme-muted-dark: #928b80;
-  --theme-border: rgba(239, 233, 222, 0.09);
-  --theme-border-strong: rgba(239, 233, 222, 0.16);
-  --theme-border-dark: rgba(239, 233, 222, 0.11);
-  --theme-shadow-soft: none;
-  --theme-shadow-lifted: 0 10px 28px rgba(0, 0, 0, 0.35);
-  --nav-surface: rgba(22, 21, 19, 0.94);
-  --fixed-dark: #12110f;
-  --fixed-light: #efe9de;
-  --fixed-secondary-dark: #b2aa9e;
-  --fixed-muted-dark: #8e877d;
+  --theme-cream: #180f0a;
+  --theme-card: #241710;
+  --theme-elevated: #2e1e15;
+  --theme-parchment: #432d20;
+  --theme-espresso: #fff4e6;
+  --theme-roast: #322117;
+  --theme-roast-soft: #442e21;
+  --theme-terracotta: #dc6838;
+  --theme-terracotta-hover: #f2b441;
+  --theme-accent-ink: #f2b441;
+  --theme-on-accent: #180f0a;
+  --theme-honey: #f2b441;
+  --theme-honey-soft: #f5ce7d;
+  --theme-cherry: #8c2635;
+  --theme-cherry-soft: #b23a4a;
+  --theme-sage: #5ca27f;
+  --theme-sage-soft: rgba(92, 162, 127, 0.18);
+  --theme-negative: #e06d7a;
+  --theme-secondary: #d4c0b0;
+  --theme-muted: #bea795;
+  --theme-muted-dark: #c9b5a3;
+  --theme-border: rgba(255, 244, 230, 0.13);
+  --theme-border-strong: rgba(255, 244, 230, 0.24);
+  --theme-border-dark: rgba(255, 244, 230, 0.16);
+  --theme-shadow-soft: 0 12px 32px -12px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --theme-shadow-lifted: 0 26px 64px -18px rgba(0, 0, 0, 0.65);
+  --nav-surface: rgba(24, 15, 10, 0.9);
+  --fixed-dark: #140c08;
+  --fixed-light: #fff4e6;
 }
 
 @theme {
@@ -87,12 +83,12 @@
   --color-terracotta-hover: var(--theme-terracotta-hover);
   --color-accent-ink: var(--theme-accent-ink);
   --color-on-accent: var(--theme-on-accent);
-  --color-ochre: var(--theme-accent-ink);
-  --color-amber: var(--theme-terracotta);
-  --color-amber-soft: var(--theme-accent-ink);
-  --color-honey: var(--theme-terracotta);
-  --color-cherry: var(--theme-negative);
-  --color-cherry-soft: var(--theme-negative);
+  --color-ochre: #92400e;
+  --color-amber: #f2b441;
+  --color-amber-soft: #fbe0a6;
+  --color-honey: #f2b441;
+  --color-cherry: var(--theme-cherry);
+  --color-cherry-soft: var(--theme-cherry-soft);
   --color-sage: var(--theme-sage);
   --color-sage-soft: var(--theme-sage-soft);
   --color-secondary: var(--theme-secondary);
@@ -101,13 +97,14 @@
   --color-ink-dark: var(--fixed-dark);
   --color-ink-light: var(--fixed-light);
 
-  /* Editorial pairing: Newsreader for large headlines only, Instrument Sans for UI, JetBrains Mono for figures/meta */
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Expressive Display Font + Clean UI Sans + Roast Telemetry Mono */
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Figtree", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --shadow-soft: var(--theme-shadow-soft);
   --shadow-lifted: var(--theme-shadow-lifted);
+  --shadow-glow-warm: 0 18px 44px -12px rgba(180, 71, 31, 0.36);
 }
 
 html {
@@ -127,39 +124,76 @@ body {
   overflow-x: clip;
 }
 
-.font-display {
+h1, h2, h3, .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
   text-wrap: balance;
 }
 
-/* Crisp neutral scrollbar */
+/* Custom warm scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--theme-cream);
+  background: var(--theme-elevated);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--theme-parchment);
-  border-radius: 4px;
+  background: #b9997b;
+  border-radius: 999px;
+  border: 2px solid var(--theme-elevated);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--theme-muted);
+  background: var(--theme-terracotta);
 }
 
-/* Accessible focus ring inside palette */
+/* Accessible focus ring */
 :focus-visible {
-  outline: 2px solid var(--theme-terracotta);
-  outline-offset: 2px;
+  outline: 2.5px solid var(--theme-terracotta);
+  outline-offset: 3px;
   border-radius: 6px;
 }
 
-/* Subtle horizontal marquee rows on Gallery page only (pauses on hover/button) */
+/* Moving coffee wave inside hero SVG cup & footer top edge */
+@keyframes wave-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.wave-scroll {
+  animation: wave-drift 6s linear infinite;
+  will-change: transform;
+}
+
+.wave-scroll-slow {
+  animation: wave-drift 13s linear infinite;
+  will-change: transform;
+}
+
+/* Ambient curling steam lines */
+@keyframes steam-rise {
+  0% {
+    transform: translate3d(0, 8px, 0) scaleX(1);
+    opacity: 0;
+  }
+  30% { opacity: 0.7; }
+  70% { opacity: 0.4; }
+  100% {
+    transform: translate3d(3px, -18px, 0) scaleX(1.12);
+    opacity: 0;
+  }
+}
+
+.steam-line {
+  animation: steam-rise 3.5s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+.steam-line-2 { animation-delay: 1.1s; }
+.steam-line-3 { animation-delay: 2.2s; }
+
+/* Dual-direction gallery marquee rows */
 @keyframes gallery-left {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
@@ -173,14 +207,14 @@ body {
 .gallery-row-left {
   display: flex;
   width: max-content;
-  animation: gallery-left 56s linear infinite;
+  animation: gallery-left 40s linear infinite;
   will-change: transform;
 }
 
 .gallery-row-right {
   display: flex;
   width: max-content;
-  animation: gallery-right 60s linear infinite;
+  animation: gallery-right 44s linear infinite;
   will-change: transform;
 }
 
@@ -191,26 +225,47 @@ body {
   animation-play-state: paused;
 }
 
-/* Floating labels for reservation form */
+/* Gentle shake animation for invalid booking form fields */
+@keyframes field-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: field-shake 0.42s ease-in-out;
+}
+
+/* Floating label behavior */
 .floating-input:focus + .floating-label,
 .floating-input:not(:placeholder-shown) + .floating-label,
 .floating-select + .floating-label {
-  transform: translateY(-1.25rem) scale(0.84);
-  color: var(--theme-secondary);
+  transform: translateY(-1.3rem) scale(0.84);
+  color: var(--theme-terracotta);
   background-color: var(--theme-card);
-  padding-inline: 4px;
+  padding-inline: 0.35rem;
 }
 
 .floating-label {
   transform-origin: left center;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.2s ease, color 0.2s ease;
   pointer-events: none;
 }
 
+/* Subtle scroll arrow bounce */
+@keyframes cue-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+.scroll-cue-arrow {
+  animation: cue-nudge 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 ::selection {
-  background-color: var(--theme-terracotta);
-  color: var(--theme-on-accent);
+  background-color: #b4471f;
+  color: #fff4e6;
 }
 
 .hairline {
@@ -227,8 +282,8 @@ body {
 
 .nav-scrolled {
   background-color: var(--nav-surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .tabular-nums {
@@ -243,16 +298,26 @@ body {
   display: none;
 }
 
-/* Consistent dark surface polarity for footer, chart panel, timer panel */
+/* Consistent rich dark espresso polarity across light and dark mode */
 .surface-espresso {
   background-color: var(--fixed-dark);
   color: var(--fixed-light);
 }
 
+.surface-cherry {
+  background-color: var(--theme-cherry);
+  color: #fff4e6;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .wave-scroll,
+  .wave-scroll-slow,
+  .steam-line,
   .gallery-row-left,
-  .gallery-row-right {
+  .gallery-row-right,
+  .animate-shake,
+  .scroll-cue-arrow {
     animation: none !important;
   }
 }

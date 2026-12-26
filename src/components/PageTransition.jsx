@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
-import { EASE_EDITORIAL } from './MotionPrimitives';
+import { EASE_EDITORIAL } from '../utils/motion';
+import BrandMark from './BrandMark';
 
 /**
- * Quiet route transition (short opacity + 8px rise, zero theatrical full-screen curtain).
+ * Signature Espresso Curtain Wipe on route transitions (compositor yPercent sweep).
  */
 export default function PageTransition({ children }) {
   const prefersReduced = useReducedMotion();
@@ -19,13 +20,29 @@ export default function PageTransition({ children }) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-    >
-      {children}
-    </motion.div>
+    <>
+      <motion.div
+        key={`curtain-${pathname}`}
+        aria-hidden="true"
+        className="fixed inset-0 z-[80] surface-espresso pointer-events-none flex items-center justify-center"
+        initial={{ y: '0%' }}
+        animate={{ y: '-100%' }}
+        transition={{ duration: 0.56, ease: EASE_EDITORIAL }}
+      >
+        <div className="flex items-center gap-3 text-ink-light">
+          <BrandMark className="w-8 h-8" color="#f2b441" />
+          <span className="font-display font-bold text-2xl tracking-tight">Ochre</span>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -10 }}
+        transition={{ duration: 0.36, ease: EASE_EDITORIAL }}
+      >
+        {children}
+      </motion.div>
+    </>
   );
 }

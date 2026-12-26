@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MagnifyingGlass, X } from '@phosphor-icons/react';
+import { MagnifyingGlass, X, ShoppingBag } from '@phosphor-icons/react';
 import { DIETARY_FILTERS, MENU_ITEMS } from '../data/cafeData';
 import { useCart } from '../context/CartContext';
-import { EASE_EDITORIAL, RevealLines } from '../components/MotionPrimitives';
+import { EASE_EDITORIAL } from '../utils/motion';
+import { RevealLines, AddButton } from '../components/MotionPrimitives';
 import ProductModal from '../components/ProductModal';
 
 const SMART_FILTERS = [
@@ -19,7 +20,7 @@ const SMART_FILTERS = [
 ];
 
 export default function MenuPage() {
-  const { addItem } = useCart();
+  const { addItem, totalCount, subtotal, setIsOpen } = useCart();
   const [activeFilter, setActiveFilter] = useState('All');
   const [dietary, setDietary] = useState([]);
   const [search, setSearch] = useState('');
@@ -59,19 +60,21 @@ export default function MenuPage() {
   }, [activeFilter, dietary, search]);
 
   return (
-    <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-20">
+    <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-24">
       <section className="max-w-7xl mx-auto px-6 sm:px-8 pb-10">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <div className="space-y-3 max-w-xl">
-            <p className="text-[12px] text-muted">Menu</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
+              Seasonal Cafe Menu
+            </p>
             <RevealLines
               as="h1"
               immediate
-              lines={['Drinks and morning pastry']}
-              className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.02em]"
+              lines={['Poured fresh,', 'baked before dawn.']}
+              className="font-display text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight"
             />
-            <p className="text-[15px] text-secondary leading-relaxed">
-              Seasonal single-origin espresso, hand-poured filters, Kyoto matcha, and sourdough viennoiserie baked daily.
+            <p className="text-base text-muted leading-relaxed">
+              Press Add on any drink or pastry to launch a coffee bean straight into your bag. Customize size, temperature, or milk anytime.
             </p>
           </div>
 
@@ -92,7 +95,7 @@ export default function MenuPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search"
-                className="w-full h-10 pl-10 pr-9 rounded-[8px] bg-card border hairline text-[14px] text-espresso placeholder:text-muted focus:border-terracotta focus:outline-none"
+                className="w-full pl-11 pr-10 py-3 rounded-full bg-card border hairline text-sm text-espresso placeholder:text-muted/70 focus:border-terracotta focus:outline-none"
               />
               {search && (
                 <button
@@ -121,15 +124,15 @@ export default function MenuPage() {
                     key={cat}
                     type="button"
                     onClick={() => setActiveFilter(cat)}
-                    className={`relative h-8 px-3 rounded-[8px] text-[13px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer shrink-0 ${
-                      isActive ? 'text-cream' : 'text-secondary hover:text-espresso'
+                    className={`relative h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer shrink-0 ${
+                      isActive ? 'text-cream' : 'text-muted hover:text-espresso'
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="menu-cat-pill"
-                        className="absolute inset-0 rounded-[8px] bg-espresso z-0"
-                        transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                        className="absolute inset-0 rounded-full bg-espresso z-0"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}
                     <span className="relative z-10">{cat}</span>
@@ -153,10 +156,10 @@ export default function MenuPage() {
                   type="button"
                   onClick={() => toggleDietary(tag)}
                   aria-pressed={active}
-                  className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium border whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                     active
-                      ? 'bg-espresso text-cream border-espresso'
-                      : 'bg-card text-secondary hairline hover:text-espresso'
+                      ? 'bg-sage text-ink-light border-sage'
+                      : 'bg-card text-espresso hairline hover:border-sage/60'
                   }`}
                 >
                   {tag}
@@ -217,81 +220,96 @@ export default function MenuPage() {
                 <motion.article
                   key={item.id}
                   layout
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-                  className="rounded-[14px] bg-card border hairline p-3 flex flex-col justify-between gap-4 shadow-[var(--shadow-soft)]"
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+                  className="group rounded-[1.5rem] bg-card border hairline overflow-hidden flex flex-col justify-between shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lifted)] transition-shadow duration-300"
                 >
-                  <div className="space-y-4">
+                  <div>
                     <button
                       type="button"
                       onClick={() => setSelectedProduct(item)}
-                      className="block w-full aspect-[4/3] rounded-[10px] overflow-hidden bg-cream-elevated cursor-pointer"
+                      className="relative block w-full aspect-[4/3] overflow-hidden bg-parchment/40 cursor-pointer"
                     >
                       <img
                         src={item.image}
                         alt={item.name}
                         loading="lazy"
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-card/92 backdrop-blur font-mono text-[10px] uppercase tracking-wider text-espresso">
+                        {item.category}
+                      </span>
+                      {item.featured && (
+                        <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-honey text-[#2b1b12] font-mono text-[10px] font-bold uppercase tracking-wider">
+                          Bestseller
+                        </span>
+                      )}
+                      {item.caffeineMg > 0 && (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#2b1b12]/80 backdrop-blur font-mono text-[10px] text-honey tabular-nums">
+                          {item.caffeineMg}mg
+                        </span>
+                      )}
                     </button>
 
-                    <div className="px-2 space-y-2">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h2 className="text-[17px] font-medium text-espresso leading-snug">
+                    <div className="p-5 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <h2 className="font-display text-2xl font-bold leading-snug text-espresso">
                           {item.name}
                         </h2>
-                        <span className="font-mono text-[14px] text-espresso tabular-nums shrink-0">
+                        <span className="font-display text-lg font-bold text-terracotta tabular-nums shrink-0 mt-0.5">
                           ${item.price.toFixed(2)}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 text-[12px] font-mono text-muted">
-                        <span className="truncate">{item.origin}</span>
-                        {item.caffeineMg > 0 && (
-                          <span className="shrink-0 tabular-nums">{item.caffeineMg} mg</span>
-                        )}
-                      </div>
+                      <p className="font-mono text-[11px] text-muted">{item.origin}</p>
 
-                      <p className="text-[14px] text-secondary leading-relaxed line-clamp-2">
+                      <p className="text-sm text-muted leading-relaxed line-clamp-2">
                         {item.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-2 pb-2 pt-3 border-t hairline space-y-3">
-                    <p className="text-[12px] text-muted truncate">
-                      {item.notes.join(', ')}
-                    </p>
+                  <div className="px-5 pb-5 pt-3 border-t hairline space-y-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.notes.map((n) => (
+                        <span
+                          key={n}
+                          className="px-2.5 py-0.5 rounded-full bg-cream-elevated text-[11px] text-muted border hairline"
+                        >
+                          {n}
+                        </span>
+                      ))}
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedProduct(item)}
-                        className="h-9 rounded-[8px] border hairline text-[13px] font-medium text-espresso hover:bg-cream-elevated transition-colors duration-150 cursor-pointer"
+                        className="h-10 rounded-full border hairline text-xs font-semibold text-espresso hover:bg-cream-elevated transition-colors duration-150 cursor-pointer"
                       >
                         Customize
                       </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          addItem({
-                            id: item.id,
-                            name: item.name,
-                            image: item.image,
-                            price: item.price,
-                            optionsLabel:
-                              item.category === 'Bakery'
-                                ? 'Warmed'
-                                : item.category === 'Cold Craft'
-                                  ? '12 oz, Over ice'
-                                  : '12 oz, Standard',
-                          })
+                      <AddButton
+                        ariaLabel={`Add ${item.name} to bag`}
+                        onAdd={(e) =>
+                          addItem(
+                            {
+                              id: item.id,
+                              name: item.name,
+                              image: item.image,
+                              price: item.price,
+                              optionsLabel:
+                                item.category === 'Bakery'
+                                  ? 'Warmed in Deck Oven'
+                                  : item.category === 'Cold Craft'
+                                    ? '12 oz · Over Ice'
+                                    : '12 oz · Standard',
+                            },
+                            e.currentTarget
+                          )
                         }
-                        className="h-9 rounded-[8px] bg-espresso text-cream hover:bg-terracotta hover:text-on-accent text-[13px] font-medium transition-colors duration-150 cursor-pointer"
-                      >
-                        Add
-                      </button>
+                      />
                     </div>
                   </div>
                 </motion.article>
@@ -300,6 +318,31 @@ export default function MenuPage() {
           )}
         </AnimatePresence>
       </section>
+
+      {/* Mobile sticky active bag bar when items are in bag */}
+      <AnimatePresence>
+        {totalCount > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+            className="fixed bottom-4 inset-x-4 z-40 sm:hidden"
+          >
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="w-full h-12 px-4 rounded-[10px] surface-espresso border hairline-dark shadow-[var(--shadow-lifted)] flex items-center justify-between text-[14px] font-medium text-ink-light cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <ShoppingBag size={16} aria-hidden="true" />
+                <span>View bag ({totalCount})</span>
+              </span>
+              <span className="font-mono tabular-nums">${subtotal.toFixed(2)}</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <ProductModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
     </div>

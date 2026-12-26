@@ -1,16 +1,14 @@
-/**
- * Minimal flat geometric mark in one solid color (no gradient, no glow).
- */
-export default function BrandMark({ className = 'w-5 h-5' }) {
+export default function BrandMark({ className = 'w-7 h-7', color = 'currentColor' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="9.5" stroke="currentColor" strokeWidth="1.5" />
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <circle cx="18" cy="18" r="15.5" stroke={color} strokeWidth="2" />
       <path
-        d="M12 4.5C9.5 8 9.5 16 12 19.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
+        d="M18 6.5C14.2 11.4 14.2 24.6 18 29.5"
+        stroke={color}
+        strokeWidth="2"
         strokeLinecap="round"
       />
+      <circle cx="18" cy="18" r="3" fill={color} />
     </svg>
   );
 }

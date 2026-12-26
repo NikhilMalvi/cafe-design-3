@@ -20,12 +20,14 @@ export default function FaqPage() {
     <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-20">
       <section className="max-w-3xl mx-auto px-6 sm:px-8 space-y-10">
         <div className="space-y-3">
-          <p className="text-[12px] text-muted">Common questions</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
+            Common Questions
+          </p>
           <RevealLines
             as="h1"
             immediate
-            lines={['Good to know before you visit']}
-            className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.02em]"
+            lines={['Good to know', 'before you stop by.']}
+            className="font-display text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight"
           />
           <p className="text-[15px] text-secondary leading-relaxed">
             Answers on table holds, vegetarian and vegan options, parking, Wi-Fi, and roast dates.
@@ -43,7 +45,7 @@ export default function FaqPage() {
                   setCategory(cat);
                   setOpenIdx(0);
                 }}
-                className={`relative h-8 px-3 rounded-[8px] text-[13px] font-medium whitespace-nowrap border transition-colors duration-150 cursor-pointer shrink-0 ${
+                className={`relative h-9 px-4 rounded-full text-sm font-medium whitespace-nowrap border transition-colors duration-150 cursor-pointer shrink-0 ${
                   active
                     ? 'text-cream border-espresso'
                     : 'bg-card text-secondary hairline hover:text-espresso'
@@ -52,8 +54,8 @@ export default function FaqPage() {
                 {active && (
                   <motion.span
                     layoutId="faq-cat-pill"
-                    className="absolute inset-0 rounded-[7px] bg-espresso z-0"
-                    transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                    className="absolute inset-0 rounded-full bg-espresso z-0"
+                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                   />
                 )}
                 <span className="relative z-10">{cat}</span>

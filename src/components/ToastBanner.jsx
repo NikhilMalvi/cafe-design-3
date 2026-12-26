@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
+import { CheckCircle } from '@phosphor-icons/react';
 import { useCart } from '../context/CartContext';
-import { EASE_EDITORIAL } from './MotionPrimitives';
 
 export default function ToastBanner() {
   const { toast, setIsOpen } = useCart();
@@ -14,21 +14,22 @@ export default function ToastBanner() {
         {toast && (
           <motion.div
             key={toast.id}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="pointer-events-auto flex items-center gap-4 px-4 py-2.5 rounded-[10px] surface-espresso border hairline-dark shadow-[var(--shadow-lifted)]"
+            initial={{ opacity: 0, y: 22, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 14, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+            className="pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-full surface-espresso shadow-xl border hairline-dark"
           >
-            <span className="text-[13px] text-ink-light whitespace-nowrap">
+            <CheckCircle size={18} weight="fill" className="text-honey shrink-0" aria-hidden="true" />
+            <span className="text-xs sm:text-sm font-medium whitespace-nowrap text-ink-light">
               {toast.message}
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(true)}
-              className="text-[13px] font-medium text-ink-light underline underline-offset-4 hover:opacity-80 cursor-pointer whitespace-nowrap"
+              className="text-xs font-semibold text-honey hover:text-ink-light underline underline-offset-2 ml-1 cursor-pointer whitespace-nowrap"
             >
-              View bag
+              View
             </button>
           </motion.div>
         )}

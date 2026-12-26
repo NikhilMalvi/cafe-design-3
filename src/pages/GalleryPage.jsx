@@ -40,14 +40,16 @@ export default function GalleryPage() {
     <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-20">
       <section className="max-w-7xl mx-auto px-6 sm:px-8 pb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div className="space-y-3 max-w-xl">
-          <p className="text-[12px] text-muted">Gallery</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
+            Photo Gallery
+          </p>
           <RevealLines
             as="h1"
             immediate
-            lines={['Rooms, roasts, and daily pours']}
-            className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.02em]"
+            lines={['Light, stoneware,', 'and daily pours.']}
+            className="font-display text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight"
           />
-          <p className="text-[15px] text-secondary leading-relaxed">
+          <p className="text-base text-muted leading-relaxed">
             Click any photograph to view it full-screen. Use arrow keys and Escape to navigate.
           </p>
         </div>
@@ -70,13 +72,13 @@ export default function GalleryPage() {
               key={`r1-${photo.id}-${idx}`}
               type="button"
               onClick={() => openPhoto(photo)}
-              className={`${photo.aspect} shrink-0 rounded-[10px] overflow-hidden bg-cream-elevated border hairline cursor-pointer`}
+              className={`group ${photo.aspect} shrink-0 rounded-[10px] overflow-hidden bg-cream-elevated border hairline cursor-pointer`}
             >
               <img
                 src={photo.src}
                 alt={photo.title}
                 loading="lazy"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
               />
             </button>
           ))}
@@ -88,13 +90,13 @@ export default function GalleryPage() {
               key={`r2-${photo.id}-${idx}`}
               type="button"
               onClick={() => openPhoto(photo)}
-              className={`${photo.aspect} shrink-0 rounded-[10px] overflow-hidden bg-cream-elevated border hairline cursor-pointer`}
+              className={`group ${photo.aspect} shrink-0 rounded-[10px] overflow-hidden bg-cream-elevated border hairline cursor-pointer`}
             >
               <img
                 src={photo.src}
                 alt={photo.title}
                 loading="lazy"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
               />
             </button>
           ))}
@@ -115,14 +117,14 @@ export default function GalleryPage() {
               key={photo.id}
               type="button"
               onClick={() => setActiveIdx(idx)}
-              className="text-left rounded-[14px] bg-card border hairline p-3 cursor-pointer"
+              className="group text-left rounded-[14px] bg-card border hairline p-3 cursor-pointer"
             >
               <div className="aspect-[4/3] rounded-[10px] overflow-hidden bg-cream-elevated">
                 <img
                   src={photo.src}
                   alt={photo.title}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                 />
               </div>
               <div className="px-1 pt-3 pb-1">
@@ -178,6 +180,9 @@ export default function GalleryPage() {
 
               <div className="flex items-center justify-between gap-4 text-ink-light">
                 <div>
+                  <p className="font-mono text-[11px] text-[#a8a095] tabular-nums mb-0.5">
+                    {activeIdx + 1} / {GALLERY_PHOTOS.length}
+                  </p>
                   <h3 className="text-[16px] font-medium">{activePhoto.title}</h3>
                   <p className="text-[13px] text-[#b2aa9e] mt-0.5">{activePhoto.caption}</p>
                 </div>

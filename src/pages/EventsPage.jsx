@@ -16,12 +16,14 @@ export default function EventsPage() {
   return (
     <div className="bg-cream text-espresso pt-28 sm:pt-32 pb-20">
       <section className="max-w-5xl mx-auto px-6 sm:px-8 pb-10 space-y-3">
-        <p className="text-[12px] text-muted">Events</p>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-terracotta">
+          Events &amp; Private Gatherings
+        </p>
         <RevealLines
           as="h1"
           immediate
-          lines={['Workshops, cuppings, and private evenings']}
-          className="font-display text-[36px] sm:text-[48px] leading-[1.08] tracking-[-0.02em] max-w-3xl"
+          lines={['Evenings, workshops,', 'and warm company.']}
+          className="font-display text-5xl sm:text-6xl font-bold leading-[1.02] tracking-tight max-w-3xl"
         />
         <p className="text-[15px] text-secondary max-w-2xl leading-relaxed">
           Select any gathering to expand details and send a booking inquiry directly to our team.
@@ -44,13 +46,19 @@ export default function EventsPage() {
                 aria-expanded={isOpen}
                 className="w-full p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 text-left cursor-pointer"
               >
-                {/* Clean mono date column */}
-                <div className="w-16 h-16 rounded-[10px] bg-cream-elevated border hairline flex flex-col items-center justify-center shrink-0">
-                  <span className="font-mono text-[11px] text-muted">{ev.month}</span>
-                  <span className="font-mono text-[18px] font-medium text-espresso leading-none mt-1 tabular-nums">
+                {/* Deep cherry 3D flipping date badge */}
+                <motion.div
+                  initial={{ rotateY: -90, opacity: 0 }}
+                  whileInView={{ rotateY: 0, opacity: 1 }}
+                  viewport={{ once: true, amount: 0.4 }}
+                  transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+                  className="w-20 h-20 rounded-2xl bg-cherry text-ink-light flex flex-col items-center justify-center shrink-0 shadow-md"
+                >
+                  <span className="font-mono text-[10px] tracking-[0.2em] text-honey">{ev.month}</span>
+                  <span className="font-display text-2xl font-bold leading-none mt-1 tabular-nums">
                     {ev.day}
                   </span>
-                </div>
+                </motion.div>
 
                 <div className="flex-1 min-w-0 space-y-1">
                   <p className="text-[12px] text-muted">

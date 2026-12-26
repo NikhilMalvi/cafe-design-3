@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, Minus } from '@phosphor-icons/react';
+import { X, Plus, Minus, ShoppingBag } from '@phosphor-icons/react';
 import { useCart } from '../context/CartContext';
-import { EASE_EDITORIAL } from './MotionPrimitives';
+import { EASE_EDITORIAL } from '../utils/motion';
 
 const SIZES = [
   { label: '8 oz', delta: 0 },
@@ -11,14 +11,14 @@ const SIZES = [
 ];
 
 const MILKS = [
-  { label: 'Whole milk', delta: 0 },
-  { label: 'Barista oat', delta: 0.8 },
+  { label: 'Whole Milk', delta: 0 },
+  { label: 'Barista Oat', delta: 0.8 },
   { label: 'Almond', delta: 0.8 },
-  { label: 'No milk', delta: 0 },
+  { label: 'No Milk', delta: 0 },
 ];
 
-const TEMPS = ['Hot', 'Over ice'];
-const WARMTH = ['Warmed', 'Room temperature'];
+const TEMPS = ['Hot', 'Over Ice'];
+const WARMTH = ['Warmed in Deck Oven', 'Room Temperature'];
 
 export default function ProductModal({ product, onClose }) {
   const { addItem } = useCart();
@@ -31,7 +31,7 @@ export default function ProductModal({ product, onClose }) {
   useEffect(() => {
     setSizeIdx(1);
     setMilkIdx(product?.tags?.includes('Vegan') ? 1 : 0);
-    setTemp(product?.category === 'Cold Craft' ? 'Over ice' : 'Hot');
+    setTemp(product?.category === 'Cold Craft' ? 'Over Ice' : 'Hot');
     setWarmth(WARMTH[0]);
     setQuantity(1);
   }, [product]);
@@ -55,21 +55,24 @@ export default function ProductModal({ product, onClose }) {
       (isDrink ? MILKS[milkIdx].delta : 0)
     : 0;
 
-  const handleAdd = () => {
+  const handleAdd = (e) => {
     if (!product) return;
     let optionsLabel = '';
-    if (isDrink) optionsLabel = `${SIZES[sizeIdx].label}, ${temp}, ${MILKS[milkIdx].label}`;
-    else if (isPour) optionsLabel = `${SIZES[sizeIdx].label}, ${temp}`;
+    if (isDrink) optionsLabel = `${SIZES[sizeIdx].label} · ${temp} · ${MILKS[milkIdx].label}`;
+    else if (isPour) optionsLabel = `${SIZES[sizeIdx].label} · ${temp}`;
     else if (isBakery) optionsLabel = warmth;
 
-    addItem({
-      id: product.id,
-      name: product.name,
-      image: product.image,
-      price: unitPrice,
-      optionsLabel,
-      quantity,
-    });
+    addItem(
+      {
+        id: product.id,
+        name: product.name,
+        image: product.image,
+        price: unitPrice,
+        optionsLabel,
+        quantity,
+      },
+      e.currentTarget
+    );
     onClose();
   };
 
@@ -86,78 +89,87 @@ export default function ProductModal({ product, onClose }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: 0.25 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#161513]/60"
+            className="fixed inset-0 bg-[#140c08]/68 backdrop-blur-sm"
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-            className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[16px] bg-card border hairline text-espresso shadow-[var(--shadow-lifted)] grid grid-cols-1 md:grid-cols-12"
+            initial={{ opacity: 0, y: 26, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.97 }}
+            transition={{ duration: 0.36, ease: EASE_EDITORIAL }}
+            className="relative z-10 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[1.75rem] bg-card text-espresso shadow-2xl grid grid-cols-1 md:grid-cols-12"
           >
-            <div className="md:col-span-5 relative min-h-[240px] bg-cream-elevated">
+            <div className="md:col-span-5 relative min-h-[240px] md:min-h-full bg-cream-elevated">
               <img
                 src={product.image}
                 alt={product.name}
-                className="absolute inset-0 w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover md:rounded-l-[1.75rem] rounded-t-[1.75rem] md:rounded-tr-none"
               />
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
-                className="md:hidden absolute top-3 right-3 w-8 h-8 rounded-[8px] bg-card/95 border hairline text-espresso flex items-center justify-center cursor-pointer"
+                aria-label="Close customization modal"
+                className="md:hidden absolute top-4 right-4 w-10 h-10 rounded-full bg-card/90 backdrop-blur text-espresso flex items-center justify-center cursor-pointer"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="md:col-span-7 p-6 flex flex-col justify-between gap-6">
+            <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[12px] font-mono text-muted">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-terracotta">
                       {product.origin}
                     </p>
-                    <h2 className="font-display text-[28px] leading-[1.15] mt-1">
+                    <h2 className="font-display text-3xl font-bold leading-tight mt-1">
                       {product.name}
                     </h2>
                   </div>
                   <button
                     type="button"
                     onClick={onClose}
-                    aria-label="Close"
-                    className="hidden md:flex w-8 h-8 rounded-[8px] border hairline items-center justify-center text-muted hover:text-espresso hover:bg-cream-elevated transition-colors duration-150 shrink-0 cursor-pointer"
+                    aria-label="Close customization modal"
+                    className="hidden md:flex w-9 h-9 rounded-full border hairline items-center justify-center hover:bg-cream-elevated transition-colors shrink-0 cursor-pointer"
                   >
                     <X size={16} />
                   </button>
                 </div>
 
-                <p className="text-[14px] text-secondary leading-relaxed">{product.description}</p>
+                <p className="text-sm text-muted leading-relaxed">{product.description}</p>
 
-                <p className="text-[12px] text-muted">
-                  Tasting notes: {product.notes.join(', ')}
-                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {product.notes.map((note) => (
+                    <span
+                      key={note}
+                      className="px-2.5 py-1 rounded-full bg-cream-elevated text-xs text-espresso font-medium border hairline"
+                    >
+                      {note}
+                    </span>
+                  ))}
+                </div>
 
                 {(isDrink || isPour) && (
-                  <div className="space-y-2 pt-2 border-t hairline">
-                    <span className="block text-[12px] text-muted">Size</span>
+                  <div className="space-y-2 pt-2">
+                    <span className="block text-xs font-mono uppercase tracking-wider text-muted">
+                      Cup size
+                    </span>
                     <div className="grid grid-cols-3 gap-2">
                       {SIZES.map((s, idx) => (
                         <button
                           key={s.label}
                           type="button"
                           onClick={() => setSizeIdx(idx)}
-                          className={`h-9 rounded-[8px] text-[13px] font-medium border transition-colors duration-150 cursor-pointer tabular-nums ${
+                          className={`py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                             sizeIdx === idx
                               ? 'bg-espresso text-cream border-espresso'
-                              : 'bg-cream text-secondary hairline hover:text-espresso'
+                              : 'bg-cream-elevated/60 text-espresso hairline hover:border-espresso/40'
                           }`}
                         >
                           {s.label}
-                          {s.delta > 0 ? ` +$${s.delta.toFixed(2)}` : ''}
+                          {s.delta > 0 ? ` (+$${s.delta.toFixed(2)})` : ''}
                         </button>
                       ))}
                     </div>
@@ -166,17 +178,19 @@ export default function ProductModal({ product, onClose }) {
 
                 {(isDrink || isPour) && (
                   <div className="space-y-2">
-                    <span className="block text-[12px] text-muted">Temperature</span>
+                    <span className="block text-xs font-mono uppercase tracking-wider text-muted">
+                      Preparation
+                    </span>
                     <div className="grid grid-cols-2 gap-2">
                       {TEMPS.map((t) => (
                         <button
                           key={t}
                           type="button"
                           onClick={() => setTemp(t)}
-                          className={`h-9 rounded-[8px] text-[13px] font-medium border transition-colors duration-150 cursor-pointer ${
+                          className={`py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                             temp === t
-                              ? 'bg-espresso text-cream border-espresso'
-                              : 'bg-cream text-secondary hairline hover:text-espresso'
+                              ? 'bg-terracotta text-ink-light border-terracotta'
+                              : 'bg-cream-elevated/60 text-espresso hairline hover:border-terracotta/50'
                           }`}
                         >
                           {t}
@@ -188,21 +202,23 @@ export default function ProductModal({ product, onClose }) {
 
                 {isDrink && (
                   <div className="space-y-2">
-                    <span className="block text-[12px] text-muted">Milk</span>
+                    <span className="block text-xs font-mono uppercase tracking-wider text-muted">
+                      Milk preference
+                    </span>
                     <div className="grid grid-cols-2 gap-2">
                       {MILKS.map((m, idx) => (
                         <button
                           key={m.label}
                           type="button"
                           onClick={() => setMilkIdx(idx)}
-                          className={`h-9 px-3 rounded-[8px] text-[13px] font-medium border transition-colors duration-150 cursor-pointer tabular-nums ${
+                          className={`py-2 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                             milkIdx === idx
-                              ? 'bg-espresso text-cream border-espresso'
-                              : 'bg-cream text-secondary hairline hover:text-espresso'
+                              ? 'bg-sage text-ink-light border-sage'
+                              : 'bg-cream-elevated/60 text-espresso hairline hover:border-sage/50'
                           }`}
                         >
                           {m.label}
-                          {m.delta > 0 ? ` +$${m.delta.toFixed(2)}` : ''}
+                          {m.delta > 0 ? ` (+$${m.delta.toFixed(2)})` : ''}
                         </button>
                       ))}
                     </div>
@@ -210,18 +226,20 @@ export default function ProductModal({ product, onClose }) {
                 )}
 
                 {isBakery && (
-                  <div className="space-y-2 pt-2 border-t hairline">
-                    <span className="block text-[12px] text-muted">Serving</span>
+                  <div className="space-y-2 pt-2">
+                    <span className="block text-xs font-mono uppercase tracking-wider text-muted">
+                      Serving preference
+                    </span>
                     <div className="grid grid-cols-2 gap-2">
                       {WARMTH.map((w) => (
                         <button
                           key={w}
                           type="button"
                           onClick={() => setWarmth(w)}
-                          className={`h-9 px-3 rounded-[8px] text-[13px] font-medium border transition-colors duration-150 cursor-pointer ${
+                          className={`py-2.5 px-3 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
                             warmth === w
                               ? 'bg-espresso text-cream border-espresso'
-                              : 'bg-cream text-secondary hairline hover:text-espresso'
+                              : 'bg-cream-elevated/60 text-espresso hairline hover:border-espresso/40'
                           }`}
                         >
                           {w}
@@ -233,23 +251,23 @@ export default function ProductModal({ product, onClose }) {
               </div>
 
               <div className="flex items-center gap-3 pt-4 border-t hairline">
-                <div className="inline-flex items-center rounded-[8px] border hairline bg-cream-elevated">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-cream-elevated p-1 border hairline">
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     aria-label="Decrease quantity"
-                    className="w-9 h-10 flex items-center justify-center text-secondary hover:text-espresso cursor-pointer"
+                    className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-card transition-colors cursor-pointer"
                   >
                     <Minus size={14} />
                   </button>
-                  <span className="w-7 text-center text-[13px] font-mono tabular-nums">
+                  <span className="w-6 text-center text-sm font-semibold tabular-nums">
                     {quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => setQuantity((q) => q + 1)}
                     aria-label="Increase quantity"
-                    className="w-9 h-10 flex items-center justify-center text-secondary hover:text-espresso cursor-pointer"
+                    className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-card transition-colors cursor-pointer"
                   >
                     <Plus size={14} />
                   </button>
@@ -258,9 +276,10 @@ export default function ProductModal({ product, onClose }) {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="flex-1 h-10 rounded-[8px] bg-terracotta hover:bg-terracotta-hover text-on-accent text-[14px] font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer tabular-nums"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-terracotta hover:bg-espresso text-ink-light hover:text-cream text-sm font-semibold transition-colors cursor-pointer tabular-nums"
                 >
-                  Add to bag · ${(unitPrice * quantity).toFixed(2)}
+                  <ShoppingBag size={17} aria-hidden="true" />
+                  <span>Add · ${(unitPrice * quantity).toFixed(2)}</span>
                 </button>
               </div>
             </div>

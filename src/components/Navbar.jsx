@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, List, X, Sun, Moon } from '@phosphor-icons/react';
+import { ShoppingBag, List, X, Sun, Moon, ArrowUpRight } from '@phosphor-icons/react';
 import BrandMark from './BrandMark';
 import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
-import { EASE_EDITORIAL } from './MotionPrimitives';
+import { EASE_EDITORIAL } from '../utils/motion';
 
 const NAV_LINKS = [
   { to: '/menu', label: 'Menu' },
@@ -13,20 +13,20 @@ const NAV_LINKS = [
   { to: '/gallery', label: 'Gallery' },
   { to: '/events', label: 'Events' },
   { to: '/story', label: 'Story' },
-  { to: '/brew-guide', label: 'Brew guide' },
+  { to: '/brew-guide', label: 'Brew Lab' },
   { to: '/faq', label: 'FAQ' },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { totalCount, setIsOpen, bagButtonRef } = useCart();
+  const { totalCount, setIsOpen, bagButtonRef, bagPulseKey } = useCart();
   const { theme, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const isHomeHero = pathname === '/' && !scrolled && !menuOpen;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 36);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -46,33 +46,38 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`fixed top-0 inset-x-0 z-50 h-16 transition-[background-color,border-color] duration-200 ${
+        className={`fixed top-0 inset-x-0 z-50 transition-[background-color,border-color,padding,box-shadow] duration-300 ${
           scrolled || menuOpen
-            ? 'nav-scrolled border-b hairline'
+            ? 'nav-scrolled border-b hairline py-2.5 shadow-[0_8px_28px_-18px_rgba(43,27,18,0.28)]'
             : isHomeHero
-              ? 'bg-gradient-to-b from-[#161513]/65 to-transparent border-b border-transparent'
-              : 'nav-scrolled border-b hairline'
+              ? 'bg-gradient-to-b from-[#2b1b12]/65 via-[#2b1b12]/24 to-transparent py-5'
+              : 'nav-scrolled py-4'
         }`}
       >
-        <div className="max-w-7xl mx-auto h-full px-6 sm:px-8 flex items-center justify-between gap-6">
-          {/* Logo — flat geometric mark + clean Instrument Sans wordmark */}
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-3">
           <Link
             to="/"
-            className={`flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors duration-150 ${
+            className={`group flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors ${
               isHomeHero ? 'text-ink-light' : 'text-espresso'
             }`}
-            aria-label="Ochre Coffee Roasters home"
+            aria-label="Ochre Coffee Roasters Home"
           >
-            <BrandMark className="w-5 h-5" />
-            <span className="font-sans text-[17px] font-medium tracking-[-0.01em] leading-none">
+            <BrandMark
+              className="w-7 h-7 transition-transform duration-500 group-hover:rotate-45"
+              color={isHomeHero ? '#f2b441' : '#b4471f'}
+            />
+            <span className="font-display text-2xl font-bold tracking-tight leading-none">
               Ochre
             </span>
           </Link>
 
-          {/* Desktop Navigation — calm unboxed row with hairline active underline */}
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-6"
+            className={`hidden xl:flex items-center gap-1 px-2 py-1 rounded-full border isolate transition-colors ${
+              isHomeHero
+                ? 'bg-[#2b1b12]/35 backdrop-blur-md border-white/20'
+                : 'bg-card/85 border-espresso/12'
+            }`}
           >
             {NAV_LINKS.map((link) => {
               const isActive = pathname === link.to;
@@ -80,24 +85,24 @@ export default function Navbar() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  className={`relative py-1 text-[14px] font-normal whitespace-nowrap transition-colors duration-150 ${
+                  className={`relative px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
                     isActive
                       ? isHomeHero
-                        ? 'text-ink-light font-medium'
-                        : 'text-espresso font-medium'
+                        ? 'text-honey font-semibold'
+                        : 'text-terracotta font-semibold'
                       : isHomeHero
-                        ? 'text-ink-light/75 hover:text-ink-light'
-                        : 'text-secondary hover:text-espresso'
+                        ? 'text-ink-light/90 hover:text-ink-light'
+                        : 'text-muted hover:text-espresso'
                   }`}
                 >
-                  <span>{link.label}</span>
+                  <span className="relative z-10">{link.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="nav-active-underline"
-                      className={`absolute left-0 right-0 -bottom-[2px] h-[1.5px] ${
-                        isHomeHero ? 'bg-ink-light' : 'bg-terracotta'
+                      className={`absolute left-3 right-3 bottom-0.5 h-[2.5px] rounded-full ${
+                        isHomeHero ? 'bg-honey' : 'bg-terracotta'
                       }`}
-                      transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
                 </NavLink>
@@ -105,10 +110,13 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Compact desktop/tablet navigation */}
           <nav
             aria-label="Compact navigation"
-            className="hidden lg:flex xl:hidden items-center gap-5"
+            className={`hidden lg:flex xl:hidden items-center gap-1 px-2 py-1 rounded-full border isolate transition-colors ${
+              isHomeHero
+                ? 'bg-[#2b1b12]/35 backdrop-blur-md border-white/20'
+                : 'bg-card/85 border-espresso/12'
+            }`}
           >
             {NAV_LINKS.slice(0, 5).map((link) => {
               const isActive = pathname === link.to;
@@ -116,14 +124,14 @@ export default function Navbar() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  className={`text-[14px] whitespace-nowrap transition-colors duration-150 ${
+                  className={`relative px-2.5 py-1.5 text-[13px] font-medium whitespace-nowrap transition-colors ${
                     isActive
                       ? isHomeHero
-                        ? 'text-ink-light font-medium'
-                        : 'text-espresso font-medium'
+                        ? 'text-honey font-semibold'
+                        : 'text-terracotta font-semibold'
                       : isHomeHero
-                        ? 'text-ink-light/75 hover:text-ink-light'
-                        : 'text-secondary hover:text-espresso'
+                        ? 'text-ink-light/90 hover:text-ink-light'
+                        : 'text-muted hover:text-espresso'
                   }`}
                 >
                   {link.label}
@@ -132,99 +140,122 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Controls — one quiet text link, one primary button, plain theme icon */}
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              to="/visit"
-              className={`hidden sm:inline-flex items-center text-[14px] whitespace-nowrap transition-colors duration-150 ${
-                isHomeHero
-                  ? 'text-ink-light/85 hover:text-ink-light'
-                  : 'text-secondary hover:text-espresso'
-              }`}
-            >
-              Book a table
-            </Link>
-
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-              className={`w-8 h-8 rounded-[8px] flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light cream theme' : 'Dark espresso theme'}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
                 isHomeHero
-                  ? 'text-ink-light/80 hover:text-ink-light hover:bg-white/10'
-                  : 'text-muted hover:text-espresso hover:bg-cream-elevated'
+                  ? 'border-white/30 text-ink-light hover:bg-white/15'
+                  : 'border-espresso/15 text-espresso hover:bg-cream-elevated'
               }`}
             >
-              {theme === 'dark' ? <Sun size={16} weight="regular" /> : <Moon size={16} weight="regular" />}
+              {theme === 'dark' ? (
+                <Sun size={17} weight="fill" className="text-honey" />
+              ) : (
+                <Moon size={16} weight="duotone" />
+              )}
             </button>
 
-            <button
-              ref={bagButtonRef}
-              type="button"
-              onClick={() => setIsOpen(true)}
-              aria-label={`Open bag (${totalCount} items)`}
-              className={`inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap transition-colors duration-150 active:scale-[0.98] cursor-pointer ${
+            <Link
+              to="/visit"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap transition-colors border ${
                 isHomeHero
-                  ? 'bg-ink-light text-[#1f1b16] hover:bg-white'
-                  : 'bg-espresso text-cream hover:bg-terracotta hover:text-on-accent'
+                  ? 'border-white/35 text-ink-light hover:bg-ink-light hover:text-[#2b1b12]'
+                  : 'border-espresso/20 text-espresso hover:bg-espresso hover:text-cream'
               }`}
             >
-              <ShoppingBag size={16} weight="regular" aria-hidden="true" />
-              <span>Bag</span>
-              <span className="font-mono text-[12px] tabular-nums opacity-80">
+              <span>Book a table</span>
+              <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+            </Link>
+
+            <motion.button
+              ref={bagButtonRef}
+              key={bagPulseKey}
+              initial={bagPulseKey > 0 ? { scale: 1.22 } : false}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 520, damping: 15 }}
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label={`Open order bag (${totalCount} items)`}
+              className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                isHomeHero
+                  ? 'bg-honey text-[#2b1b12] hover:bg-ink-light'
+                  : 'bg-terracotta text-ink-light hover:bg-espresso hover:text-cream'
+              }`}
+            >
+              <ShoppingBag size={17} weight="bold" aria-hidden="true" />
+              <span className="hidden sm:inline">Bag</span>
+              <span
+                className={`inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums ${
+                  isHomeHero ? 'bg-[#2b1b12] text-ink-light' : 'bg-ink-light text-[#2b1b12]'
+                }`}
+              >
                 {totalCount}
               </span>
-            </button>
+            </motion.button>
 
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={menuOpen}
-              className={`lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-[8px] border transition-colors duration-150 cursor-pointer ${
+              className={`lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors cursor-pointer ${
                 isHomeHero
-                  ? 'border-white/25 text-ink-light hover:bg-white/10'
-                  : 'hairline text-espresso hover:bg-cream-elevated'
+                  ? 'border-white/35 text-ink-light hover:bg-white/15'
+                  : 'border-espresso/15 text-espresso hover:bg-cream-elevated'
               }`}
             >
-              {menuOpen ? <X size={18} /> : <List size={18} />}
+              {menuOpen ? <X size={19} /> : <List size={19} />}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Mobile Navigation Panel */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-            className="fixed inset-0 z-40 surface-espresso pt-20 pb-8 px-6 flex flex-col justify-between lg:hidden overflow-y-auto"
+            initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ opacity: 0, clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.44, ease: EASE_EDITORIAL }}
+            className="fixed inset-0 z-40 surface-espresso pt-24 pb-10 px-6 flex flex-col justify-between lg:hidden overflow-y-auto"
           >
-            <nav aria-label="Mobile navigation" className="flex flex-col">
-              {[{ to: '/', label: 'Home' }, ...NAV_LINKS, { to: '/visit', label: 'Visit and book' }].map(
-                (link) => (
-                  <NavLink
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {[{ to: '/', label: 'Home' }, ...NAV_LINKS, { to: '/visit', label: 'Visit & Book' }].map(
+                (link, idx) => (
+                  <motion.div
                     key={link.to}
-                    to={link.to}
-                    className={({ isActive }) =>
-                      `py-3 border-b hairline-dark text-[18px] transition-colors ${
-                        isActive ? 'text-ink-light font-medium' : 'text-[#b2aa9e] hover:text-ink-light'
-                      }`
-                    }
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.05 + idx * 0.04, duration: 0.4, ease: EASE_EDITORIAL }}
                   >
-                    {link.label}
-                  </NavLink>
+                    <NavLink
+                      to={link.to}
+                      className={({ isActive }) =>
+                        `flex items-baseline justify-between py-2.5 border-b hairline-dark font-display text-3xl font-bold tracking-tight transition-colors ${
+                          isActive ? 'text-honey' : 'text-ink-light hover:text-honey'
+                        }`
+                      }
+                    >
+                      <span>{link.label}</span>
+                      <span className="font-mono text-xs text-[#d4c0b0]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                    </NavLink>
+                  </motion.div>
                 )
               )}
             </nav>
 
-            <div className="pt-8 space-y-1 text-[13px] text-[#a8a095]">
-              <p className="text-ink-light font-medium">Mission Courtyard</p>
+            <div className="pt-8 space-y-2 text-sm text-[#d4c0b0]">
+              <p className="font-mono text-xs uppercase tracking-widest text-honey">
+                Mission Courtyard
+              </p>
               <p>418 Valencia Passage, Portland, OR</p>
-              <p>Daily, 6:45 AM to 6:00 PM</p>
+              <p>Open daily · 6:45 AM – 6:00 PM</p>
             </div>
           </motion.div>
         )}
