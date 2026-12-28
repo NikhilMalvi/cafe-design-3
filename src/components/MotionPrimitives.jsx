@@ -166,15 +166,16 @@ export function RevealBlock({
 
 /**
  * 3D Perspective Tilt Card with warm pointer-following sheen.
+ * Drives sheen via direct CSS variables to avoid React re-renders on mousemove.
  */
 export function TiltCard({ children, className = '', maxTilt = 4.2 }) {
   const ref = useRef(null);
+  const sheenRef = useRef(null);
   const prefersReduced = useReducedMotion();
-  const [glow, setGlow] = useState({ x: 50, y: 50, active: false });
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
-  const rotateX = useSpring(rx, { stiffness: 240, damping: 22 });
-  const rotateY = useSpring(ry, { stiffness: 240, damping: 22 });
+  const rotateX = useSpring(rx, { stiffness: 220, damping: 24, mass: 0.6 });
+  const rotateY = useSpring(ry, { stiffness: 220, damping: 24, mass: 0.6 });
 
   const handleMove = (e) => {
     if (prefersReduced || !ref.current) return;
@@ -183,13 +184,19 @@ export function TiltCard({ children, className = '', maxTilt = 4.2 }) {
     const py = (e.clientY - rect.top) / rect.height;
     ry.set((px - 0.5) * maxTilt * 2);
     rx.set(-(py - 0.5) * maxTilt * 2);
-    setGlow({ x: px * 100, y: py * 100, active: true });
+    if (sheenRef.current) {
+      sheenRef.current.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+      sheenRef.current.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+      sheenRef.current.style.opacity = '0.5';
+    }
   };
 
   const handleLeave = () => {
     rx.set(0);
     ry.set(0);
-    setGlow((g) => ({ ...g, active: false }));
+    if (sheenRef.current) {
+      sheenRef.current.style.opacity = '0';
+    }
   };
 
   return (
@@ -208,11 +215,13 @@ export function TiltCard({ children, className = '', maxTilt = 4.2 }) {
       {children}
       {!prefersReduced && (
         <div
+          ref={sheenRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 z-20"
           style={{
-            opacity: glow.active ? 0.5 : 0,
-            background: `radial-gradient(360px circle at ${glow.x}% ${glow.y}%, rgba(242, 180, 65, 0.28), transparent 65%)`,
+            opacity: 0,
+            background:
+              'radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(242, 180, 65, 0.28), transparent 65%)',
           }}
         />
       )}
@@ -265,9 +274,10 @@ export function ImageCurtain({
         src={src}
         alt={alt}
         loading={eager ? 'eager' : 'lazy'}
-        initial={{ scale: 1.08 }}
-        animate={isInView ? { scale: 1 } : { scale: 1.08 }}
-        transition={{ duration: 0.85, delay, ease: EASE_EDITORIAL }}
+        decoding="async"
+        initial={{ scale: 1.07 }}
+        animate={isInView ? { scale: 1 } : { scale: 1.07 }}
+        transition={{ duration: 0.78, delay, ease: EASE_EDITORIAL }}
         className={`w-full h-full object-cover ${
           hoverZoom
             ? 'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105'

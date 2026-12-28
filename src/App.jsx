@@ -8,6 +8,7 @@ import CartDrawer from './components/CartDrawer';
 import ToastBanner from './components/ToastBanner';
 import FlyingBeanLayer from './components/FlyingBeanLayer';
 import PageTransition from './components/PageTransition';
+import SmoothScroll from './components/SmoothScroll';
 import { ScrollProgressBar } from './components/MotionPrimitives';
 import HomePage from './pages/HomePage';
 import MenuPage from './pages/MenuPage';
@@ -46,23 +47,25 @@ export default function App() {
       <ThemeProvider>
         <CartProvider>
           <BrowserRouter>
-            <div className="min-h-screen flex flex-col bg-cream text-espresso">
-              <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-[8px] focus:bg-espresso focus:text-cream focus:text-sm focus:font-medium"
-              >
-                Skip to main content
-              </a>
-              <ScrollProgressBar />
-              <Navbar />
-              <main id="main-content" className="flex-1">
-                <AnimatedRoutes />
-              </main>
-              <Footer />
-              <CartDrawer />
-              <ToastBanner />
-              <FlyingBeanLayer />
-            </div>
+            <SmoothScroll>
+              <div className="min-h-screen flex flex-col bg-cream text-espresso">
+                <a
+                  href="#main-content"
+                  className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-[8px] focus:bg-espresso focus:text-cream focus:text-sm focus:font-medium"
+                >
+                  Skip to main content
+                </a>
+                <ScrollProgressBar />
+                <Navbar />
+                <main id="main-content" className="flex-1">
+                  <AnimatedRoutes />
+                </main>
+                <Footer />
+                <CartDrawer />
+                <ToastBanner />
+                <FlyingBeanLayer />
+              </div>
+            </SmoothScroll>
           </BrowserRouter>
         </CartProvider>
       </ThemeProvider>

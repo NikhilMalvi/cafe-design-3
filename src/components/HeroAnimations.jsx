@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import {
   motion,
   useScroll,
@@ -12,16 +12,32 @@ import {
 import { Pause, Play } from '@phosphor-icons/react';
 
 /**
- * Hero SVG Coffee Cup that dynamically fills with coffee as the visitor scrolls,
- * complete with a moving honey-crema wave crest and rising steam curls.
+ * Hero SVG Coffee Cup that dynamically fills with coffee as the visitor scrolls.
+ * Pauses internal wave/steam CSS animations automatically when scrolled offscreen.
  */
 export function ScrollCoffeeCup({ scrollProgress }) {
   const prefersReduced = useReducedMotion();
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(true);
   const fillY = useTransform(scrollProgress, [0, 0.72], [142, 68]);
 
+  useEffect(() => {
+    if (!ref.current) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
   return (
-    <div className="relative w-44 h-52 sm:w-52 sm:h-60 select-none" aria-hidden="true">
-      <svg viewBox="0 0 200 220" className="w-full h-full drop-shadow-[0_24px_38px_rgba(0,0,0,0.45)]">
+    <div
+      ref={ref}
+      className={`relative w-44 h-52 sm:w-52 sm:h-60 select-none ${visible ? '' : 'ambient-paused'}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 200 220" className="w-full h-full">
         <defs>
           <clipPath id="cup-inner-clip">
             <path d="M38 66 L154 66 L144 170 C142 184 128 192 96 192 C64 192 50 184 48 170 Z" />
@@ -60,7 +76,7 @@ export function ScrollCoffeeCup({ scrollProgress }) {
         />
 
         <g clipPath="url(#cup-inner-clip)">
-          <motion.g style={prefersReduced ? { y: 102 } : { y: fillY }}>
+          <motion.g style={prefersReduced ? { y: 102 } : { y: fillY, willChange: 'transform' }}>
             <g className="wave-scroll">
               <path
                 d="M-120 8 Q-90 -6 -60 8 T0 8 T60 8 T120 8 T180 8 T240 8 T300 8 L300 180 L-120 180 Z"
@@ -129,25 +145,25 @@ export function FloatingBeansParallax({ scrollProgress }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-[5]">
       <motion.div
-        style={{ y: yFast, rotate: r1 }}
+        style={{ y: yFast, rotate: r1, willChange: 'transform' }}
         className="absolute top-[22%] right-[14%] opacity-50 hidden sm:block"
       >
         <BeanSvg className="w-10 h-12" />
       </motion.div>
       <motion.div
-        style={{ y: yMed, rotate: r2 }}
+        style={{ y: yMed, rotate: r2, willChange: 'transform' }}
         className="absolute top-[52%] right-[28%] opacity-35 hidden md:block"
       >
         <BeanSvg className="w-7 h-9" />
       </motion.div>
       <motion.div
-        style={{ y: ySlow, rotate: r1 }}
+        style={{ y: ySlow, rotate: r1, willChange: 'transform' }}
         className="absolute top-[28%] left-[8%] opacity-28 hidden lg:block"
       >
         <BeanSvg className="w-6 h-8" />
       </motion.div>
       <motion.div
-        style={{ y: yFast, rotate: r2 }}
+        style={{ y: yFast, rotate: r2, willChange: 'transform' }}
         className="absolute bottom-[24%] left-[44%] opacity-32 hidden lg:block"
       >
         <BeanSvg className="w-8 h-10" />
@@ -158,27 +174,42 @@ export function FloatingBeansParallax({ scrollProgress }) {
 
 /**
  * Deep Cherry (#7A1F2B) scroll-velocity marquee strip.
- * Accelerates while scrolling and reverses direction when scrolling upward.
+ * Pauses automatically via IntersectionObserver when offscreen or hidden tab (0% idle CPU).
  */
 export function VelocityMarquee({
   items = ['Coffee', 'Breakfast', 'Cardamom Buns', 'Ceremonial Matcha', 'Table Booking', 'Fresh Roasts'],
 }) {
   const prefersReduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
+  const wrapRef = useRef(null);
+  const visibleRef = useRef(true);
   const baseX = useMotionValue(0);
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
-  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 320 });
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 280 });
   const directionRef = useRef(1);
 
+  useEffect(() => {
+    if (!wrapRef.current) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.01 }
+    );
+    obs.observe(wrapRef.current);
+    return () => obs.disconnect();
+  }, []);
+
   useAnimationFrame((_, delta) => {
-    if (prefersReduced || paused) return;
+    if (prefersReduced || paused || !visibleRef.current || document.hidden) return;
+    const safeDelta = Math.min(delta, 48);
     const vel = smoothVelocity.get();
     if (vel < -12) directionRef.current = -1;
     else if (vel > 12) directionRef.current = 1;
 
-    const boost = Math.min(Math.abs(vel) / 380, 3.4);
-    const moveBy = directionRef.current * (4.4 + boost * 4.6) * (delta / 1000);
+    const boost = Math.min(Math.abs(vel) / 420, 3.0);
+    const moveBy = directionRef.current * (4.2 + boost * 4.2) * (safeDelta / 1000);
     let next = baseX.get() - moveBy;
 
     if (next <= -50) next += 50;
@@ -191,13 +222,14 @@ export function VelocityMarquee({
 
   return (
     <div
+      ref={wrapRef}
       className="surface-cherry relative flex items-center border-y border-white/15 overflow-hidden select-none"
       aria-label="Cafe highlights strip"
     >
       <div className="flex-1 overflow-hidden py-4 sm:py-5">
         <motion.div
-          style={prefersReduced ? undefined : { x }}
-          className="flex w-max items-center gap-10 will-change-transform"
+          style={prefersReduced ? undefined : { x, willChange: 'transform' }}
+          className="flex w-max items-center gap-10"
         >
           {doubled.map((label, idx) => (
             <div key={`${label}-${idx}`} className="flex items-center gap-10 whitespace-nowrap">

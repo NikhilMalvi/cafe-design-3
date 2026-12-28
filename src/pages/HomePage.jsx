@@ -59,6 +59,8 @@ export default function HomePage() {
           <img
             src={IMAGES.heroCafe}
             alt="Sunlit travertine coffee bar with speckled stoneware latte art and pour-over carafe"
+            decoding="sync"
+            fetchPriority="high"
             className="w-full h-full object-cover object-center"
           />
         </motion.div>
@@ -219,7 +221,7 @@ export default function HomePage() {
                       hoverZoom
                       className="w-full h-full rounded-none"
                     />
-                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-card/92 backdrop-blur text-[11px] font-mono uppercase tracking-wider text-espresso">
+                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-card/95 text-[11px] font-mono uppercase tracking-wider text-espresso">
                       {item.category}
                     </span>
                   </button>

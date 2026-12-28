@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Pause, Play, X, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { GALLERY_PHOTOS } from '../data/cafeData';
@@ -6,7 +6,19 @@ import { RevealLines, EASE_EDITORIAL } from '../components/MotionPrimitives';
 
 export default function GalleryPage() {
   const [paused, setPaused] = useState(false);
+  const [rowsVisible, setRowsVisible] = useState(true);
   const [activeIdx, setActiveIdx] = useState(null);
+  const rowsRef = useRef(null);
+
+  useEffect(() => {
+    if (!rowsRef.current) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setRowsVisible(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    obs.observe(rowsRef.current);
+    return () => obs.disconnect();
+  }, []);
 
   const row1 = GALLERY_PHOTOS.filter((p) => p.row === 1);
   const row2 = GALLERY_PHOTOS.filter((p) => p.row === 2);
@@ -65,7 +77,12 @@ export default function GalleryPage() {
         </button>
       </section>
 
-      <div className={`space-y-5 overflow-hidden py-4 border-y hairline bg-card ${paused ? 'gallery-paused' : ''}`}>
+      <div
+        ref={rowsRef}
+        className={`space-y-5 overflow-hidden py-4 border-y hairline bg-card ${
+          paused || !rowsVisible ? 'gallery-paused' : ''
+        }`}
+      >
         <div className="gallery-row-left gap-4 pl-4">
           {row1Doubled.map((photo, idx) => (
             <button

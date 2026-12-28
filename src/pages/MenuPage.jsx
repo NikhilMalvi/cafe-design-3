@@ -236,9 +236,10 @@ export default function MenuPage() {
                         src={item.image}
                         alt={item.name}
                         loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       />
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-card/92 backdrop-blur font-mono text-[10px] uppercase tracking-wider text-espresso">
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-card/95 font-mono text-[10px] uppercase tracking-wider text-espresso">
                         {item.category}
                       </span>
                       {item.featured && (
@@ -247,7 +248,7 @@ export default function MenuPage() {
                         </span>
                       )}
                       {item.caffeineMg > 0 && (
-                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#2b1b12]/80 backdrop-blur font-mono text-[10px] text-honey tabular-nums">
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-[#2b1b12]/88 font-mono text-[10px] text-honey tabular-nums">
                           {item.caffeineMg}mg
                         </span>
                       )}

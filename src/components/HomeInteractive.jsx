@@ -547,15 +547,16 @@ export function ArchStoryPreview() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-6">
           <motion.div
-            style={prefersReduced ? undefined : { clipPath }}
+            style={prefersReduced ? undefined : { clipPath, willChange: 'clip-path' }}
             className="aspect-[4/5] max-h-[540px] w-full overflow-hidden rounded-t-full rounded-b-[2rem] shadow-[var(--shadow-lifted)] bg-cream-elevated"
           >
             <motion.img
               src={IMAGES.cafeInterior}
               alt="Sunlit walnut booths and limewash archways inside Ochre Coffee Roasters"
               loading="lazy"
-              style={prefersReduced ? undefined : { scale: imgScale }}
-              className="w-full h-full object-cover will-change-transform"
+              decoding="async"
+              style={prefersReduced ? undefined : { scale: imgScale, willChange: 'transform' }}
+              className="w-full h-full object-cover"
             />
           </motion.div>
         </div>
@@ -597,19 +598,53 @@ export function ArchStoryPreview() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. GSAP PINNED HORIZONTAL "FROM BEAN TO CUP" (Honey -> Burnt -> Espresso)  */
+/* 5. GSAP PINNED HORIZONTAL "FROM BEAN TO CUP" (Zero React re-renders)       */
 /* -------------------------------------------------------------------------- */
 export function HorizontalBeanToCup() {
   const wrapperRef = useRef(null);
   const trackRef = useRef(null);
+  const eyebrowRef = useRef(null);
+  const pctRef = useRef(null);
+  const lineRef = useRef(null);
   const prefersReduced = useReducedMotion();
-  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     if (prefersReduced || !wrapperRef.current || !trackRef.current) return;
 
+    const applyProgress = (p) => {
+      const wrapper = wrapperRef.current;
+      if (!wrapper) return;
+      let r, g, b, ink;
+      if (p < 0.5) {
+        const t = p * 2;
+        r = Math.round(242 + (180 - 242) * t);
+        g = Math.round(180 + (71 - 180) * t);
+        b = Math.round(65 + (31 - 65) * t);
+        ink = t > 0.36 ? '#fff4e6' : '#2b1b12';
+      } else {
+        const t = (p - 0.5) * 2;
+        r = Math.round(180 + (43 - 180) * t);
+        g = Math.round(71 + (27 - 71) * t);
+        b = Math.round(31 + (18 - 31) * t);
+        ink = '#fff4e6';
+      }
+      wrapper.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+      wrapper.style.color = ink;
+
+      if (eyebrowRef.current) {
+        eyebrowRef.current.style.color = p >= 0.18 ? '#fbe0a6' : '#7a1f2b';
+      }
+      if (pctRef.current) {
+        pctRef.current.textContent = `${Math.round(p * 100)}%`;
+      }
+      if (lineRef.current) {
+        lineRef.current.style.strokeDashoffset = `${(1 - Math.max(0.15, p)) * 1200}`;
+      }
+    };
+
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px)', () => {
+      applyProgress(0);
       const ctx = gsap.context(() => {
         const track = trackRef.current;
         const getScrollDist = () => Math.max(0, track.scrollWidth - window.innerWidth + 160);
@@ -617,14 +652,16 @@ export function HorizontalBeanToCup() {
         gsap.to(track, {
           x: () => -getScrollDist(),
           ease: 'none',
+          force3D: true,
           scrollTrigger: {
             trigger: wrapperRef.current,
             start: 'top top',
             end: () => `+=${Math.max(1800, getScrollDist())}`,
             pin: true,
-            scrub: 0.6,
+            scrub: 0.5,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
-            onUpdate: (self) => setProgress(self.progress),
+            onUpdate: (self) => applyProgress(self.progress),
           },
         });
       }, wrapperRef);
@@ -635,50 +672,32 @@ export function HorizontalBeanToCup() {
     return () => mm.revert();
   }, [prefersReduced]);
 
-  const bgStyle = (() => {
-    if (prefersReduced) return { backgroundColor: '#2b1b12', color: '#fff4e6' };
-    if (progress < 0.5) {
-      const t = progress * 2;
-      const r = Math.round(242 + (180 - 242) * t);
-      const g = Math.round(180 + (71 - 180) * t);
-      const b = Math.round(65 + (31 - 65) * t);
-      return {
-        backgroundColor: `rgb(${r}, ${g}, ${b})`,
-        color: t > 0.36 ? '#fff4e6' : '#2b1b12',
-      };
-    } else {
-      const t = (progress - 0.5) * 2;
-      const r = Math.round(180 + (43 - 180) * t);
-      const g = Math.round(71 + (27 - 71) * t);
-      const b = Math.round(31 + (18 - 31) * t);
-      return {
-        backgroundColor: `rgb(${r}, ${g}, ${b})`,
-        color: '#fff4e6',
-      };
-    }
-  })();
-
-  const isLightText = prefersReduced || progress >= 0.18;
-
   return (
     <section
       ref={wrapperRef}
-      style={bgStyle}
-      className="transition-colors duration-150 overflow-hidden"
+      style={{
+        backgroundColor: prefersReduced ? '#2b1b12' : '#f2b441',
+        color: prefersReduced ? '#fff4e6' : '#2b1b12',
+      }}
+      className="overflow-hidden"
       aria-label="From bean to cup journey"
     >
       <div className="hidden lg:flex flex-col justify-center min-h-screen py-14 relative">
         <div className="max-w-7xl mx-auto px-8 w-full mb-10 flex items-end justify-between">
           <div className="space-y-2">
-            <p className={`font-mono text-xs uppercase tracking-[0.2em] ${isLightText ? 'text-[#fbe0a6]' : 'text-[#7a1f2b]'}`}>
+            <p
+              ref={eyebrowRef}
+              style={{ color: prefersReduced ? '#fbe0a6' : '#7a1f2b' }}
+              className="font-mono text-xs uppercase tracking-[0.2em]"
+            >
               From Bean to Cup · Keep Scrolling
             </p>
             <h2 className="font-display text-5xl font-bold leading-none tracking-tight">
               Four slow stages to the rim.
             </h2>
           </div>
-          <span className="font-mono text-xs tabular-nums opacity-85">
-            {Math.round(progress * 100)}%
+          <span ref={pctRef} className="font-mono text-xs tabular-nums opacity-85">
+            0%
           </span>
         </div>
 
@@ -689,16 +708,16 @@ export function HorizontalBeanToCup() {
             className="absolute top-12 left-8 right-8 w-[90%] h-3 pointer-events-none opacity-45"
             preserveAspectRatio="none"
           >
-            <motion.line
+            <line
+              ref={lineRef}
               x1="0"
               y1="6"
               x2="1200"
               y2="6"
               stroke="currentColor"
               strokeWidth="2.5"
-              strokeDasharray="6 10"
-              initial={false}
-              style={{ pathLength: Math.max(0.15, progress) }}
+              strokeDasharray="1200"
+              strokeDashoffset={prefersReduced ? 0 : 1020}
             />
           </svg>
 
@@ -706,13 +725,14 @@ export function HorizontalBeanToCup() {
             {JOURNEY_STAGES.map((stage) => (
               <article
                 key={stage.step}
-                className="w-[460px] shrink-0 rounded-[2rem] bg-black/15 backdrop-blur-sm border border-current/20 overflow-hidden"
+                className="w-[460px] shrink-0 rounded-[2rem] bg-black/18 border border-current/20 overflow-hidden"
               >
                 <div className="relative aspect-[16/10] overflow-hidden">
                   <img
                     src={stage.image}
                     alt={stage.title}
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#2b1b12]/82 text-[#f2b441] font-mono text-[11px]">

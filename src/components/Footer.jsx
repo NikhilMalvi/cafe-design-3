@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -15,6 +15,18 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState('');
+  const [visible, setVisible] = useState(false);
+  const footerRef = useRef(null);
+
+  useEffect(() => {
+    if (!footerRef.current) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    obs.observe(footerRef.current);
+    return () => obs.disconnect();
+  }, []);
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -28,7 +40,10 @@ export default function Footer() {
   };
 
   return (
-    <footer className="surface-espresso relative overflow-hidden mt-12">
+    <footer
+      ref={footerRef}
+      className={`surface-espresso relative overflow-hidden mt-12 ${visible ? '' : 'ambient-paused'}`}
+    >
       {/* Slowly moving SVG wave crest on top edge */}
       <div
         aria-hidden="true"
@@ -51,11 +66,11 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Warm golden glow accent */}
+      {/* Pure radial gradient warm glow (zero Gaussian blur cost) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[30rem] h-[30rem] rounded-full opacity-20 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #f2b441 0%, transparent 70%)' }}
+        className="pointer-events-none absolute -top-24 right-0 w-[34rem] h-[34rem] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(242,180,65,0.18) 0%, rgba(242,180,65,0) 68%)' }}
       />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-10 relative">

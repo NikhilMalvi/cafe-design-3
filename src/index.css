@@ -111,9 +111,22 @@ html {
   background-color: var(--theme-cream);
   color: var(--theme-espresso);
   font-family: var(--font-sans);
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Lenis smooth scroll container helpers */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
@@ -225,6 +238,15 @@ h1, h2, h3, .font-display {
   animation-play-state: paused;
 }
 
+/* Offscreen ambient animation pause helper (0% idle GPU/CPU) */
+.ambient-paused .steam-line,
+.ambient-paused .wave-scroll,
+.ambient-paused .wave-scroll-slow,
+.ambient-paused .gallery-row-left,
+.ambient-paused .gallery-row-right {
+  animation-play-state: paused !important;
+}
+
 /* Gentle shake animation for invalid booking form fields */
 @keyframes field-shake {
   0%, 100% { transform: translateX(0); }
@@ -282,8 +304,9 @@ h1, h2, h3, .font-display {
 
 .nav-scrolled {
   background-color: var(--nav-surface);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateZ(0);
 }
 
 .tabular-nums {
